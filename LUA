@@ -1,0 +1,275 @@
+--[[
+    M2F-LUA | Delta Executor | Ù„Ø¹Ø¨Ø© Rivals
+    Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© Ø´Ù…Ø§Ù„ ÙÙˆÙ‚ØŒ Ù‚Ø§ÙŠÙ…Ø© ÙˆØ³Ø· Ø§Ù„Ø´Ø§Ø´Ø©ØŒ Ø´ÙŠÙƒØ§Øª
+    Ø¨Ø¯ÙˆÙ† Ù†Ø¸Ø§Ù… Ù…ÙØªØ§Ø­ â€“ Ù„Ù„Ø§Ø³ØªØ®Ø¯Ø§Ù… Ø§Ù„Ù…Ø¨Ø§Ø´Ø±
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- Ø¥Ù†Ø´Ø§Ø¡ Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© (CoreGui Ø¹Ø´Ø§Ù† Ù…Ø§ ØªØ®ØªÙÙŠØ´ Ø¨Ø¹Ø¯ Ø§Ù„Ù…ÙˆØª)
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "M2F-LUA"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game:GetService("CoreGui")
+
+-- ================== Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© (M) ==================
+local ToggleIcon = Instance.new("TextButton")
+ToggleIcon.Size = UDim2.new(0, 56, 0, 56)
+ToggleIcon.Position = UDim2.new(0, 12, 0.15, 0)   -- ÙŠØ³Ø§Ø±ØŒ ÙÙˆÙ‚ Ø´ÙˆÙŠØ©
+ToggleIcon.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+ToggleIcon.TextColor3 = Color3.fromRGB(0, 230, 255)
+ToggleIcon.Text = "M"
+ToggleIcon.Font = Enum.Font.GothamBold
+ToggleIcon.TextSize = 26
+ToggleIcon.BorderSizePixel = 0
+ToggleIcon.AutoButtonColor = false
+ToggleIcon.Parent = screenGui
+
+local iconCorner = Instance.new("UICorner", ToggleIcon)
+iconCorner.CornerRadius = UDim.new(1, 0)
+
+local iconStroke = Instance.new("UIStroke", ToggleIcon)
+iconStroke.Thickness = 2
+iconStroke.Color = Color3.fromRGB(0, 200, 255)
+
+-- ØªÙƒØ¨ÙŠØ± Ø¹Ù†Ø¯ Ø§Ù„ØªØ­ÙˆÙŠÙ…
+ToggleIcon.MouseEnter:Connect(function()
+    TweenService:Create(ToggleIcon, TweenInfo.new(0.2), {Size = UDim2.new(0,62,0,62)}):Play()
+end)
+ToggleIcon.MouseLeave:Connect(function()
+    TweenService:Create(ToggleIcon, TweenInfo.new(0.2), {Size = UDim2.new(0,56,0,56)}):Play()
+end)
+
+-- ================== Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© ==================
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 330, 0, 280)
+MainFrame.Position = UDim2.new(0.5, -165, 0.5, -140)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = screenGui
+
+local frameCorner = Instance.new("UICorner", MainFrame)
+frameCorner.CornerRadius = UDim.new(0, 14)
+
+local frameStroke = Instance.new("UIStroke", MainFrame)
+frameStroke.Thickness = 2
+frameStroke.Color = Color3.fromRGB(0, 200, 255)
+
+-- Ø´Ø±ÙŠØ· Ø§Ù„Ø¹Ù†ÙˆØ§Ù† (Ù‚Ø§Ø¨Ù„ Ù„Ù„Ø³Ø­Ø¨)
+local TitleBar = Instance.new("TextLabel")
+TitleBar.Size = UDim2.new(1, 0, 0, 40)
+TitleBar.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TitleBar.BorderSizePixel = 0
+TitleBar.Text = "   M2F - LUA"
+TitleBar.TextXAlignment = Enum.TextXAlignment.Left
+TitleBar.TextColor3 = Color3.fromRGB(0, 230, 255)
+TitleBar.Font = Enum.Font.GothamBold
+TitleBar.TextSize = 22
+TitleBar.Parent = MainFrame
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 14)
+
+-- Ø²Ø± Ø¥ØºÙ„Ø§Ù‚ (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 36, 0, 36)
+CloseBtn.Position = UDim2.new(1, -42, 0, 2)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+CloseBtn.TextColor3 = Color3.new(1, 1, 1)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 20
+CloseBtn.Text = "âœ•"
+CloseBtn.BorderSizePixel = 0
+CloseBtn.AutoButtonColor = false
+CloseBtn.Parent = TitleBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(1, 0)
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+end)
+
+-- Ù‚Ø§Ø¨Ù„ÙŠØ© Ø§Ù„Ø³Ø­Ø¨
+local dragging = false
+local dragStart = nil
+local frameStart = nil
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        frameStart = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(
+            frameStart.X.Scale, frameStart.X.Offset + delta.X,
+            frameStart.Y.Scale, frameStart.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- ================== Ø¯ÙˆØ§Ù„ Ø§Ù„Ù…ÙŠØ²Ø§Øª ==================
+local voidEnabled, tpEnabled, kickEnabled = false, false, false
+local voidLoop, tpLoop, kickLoop
+
+local function getCharacterRoot(plr)
+    local char = plr.Character
+    if char then
+        return char:FindFirstChild("HumanoidRootPart")
+    end
+    return nil
+end
+
+local function startVoid()
+    voidEnabled = true
+    voidLoop = RunService.Heartbeat:Connect(function()
+        if not voidEnabled then return end
+        local root = getCharacterRoot(player)
+        if root then
+            root.CFrame = CFrame.new(999999, 50000, 999999) * CFrame.Angles(0, math.rad(tick() * 720 % 360), 0)
+        end
+    end)
+end
+local function stopVoid()
+    voidEnabled = false
+    if voidLoop then voidLoop:Disconnect(); voidLoop = nil end
+end
+
+local function startTP()
+    tpEnabled = true
+    tpLoop = RunService.Heartbeat:Connect(function()
+        if not tpEnabled then return end
+        local myRoot = getCharacterRoot(player)
+        if not myRoot then return end
+        local nearestRoot = nil
+        local minDist = math.huge
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= player then
+                local otherRoot = getCharacterRoot(plr)
+                if otherRoot then
+                    local dist = (myRoot.Position - otherRoot.Position).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        nearestRoot = otherRoot
+                    end
+                end
+            end
+        end
+        if nearestRoot then
+            myRoot.CFrame = nearestRoot.CFrame * CFrame.new(0, 0, -2)
+        end
+    end)
+end
+local function stopTP()
+    tpEnabled = false
+    if tpLoop then tpLoop:Disconnect(); tpLoop = nil end
+end
+
+local function startKick()
+    kickEnabled = true
+    kickLoop = RunService.Heartbeat:Connect(function()
+        if not kickEnabled then return end
+        local myRoot = getCharacterRoot(player)
+        if not myRoot then return end
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= player then
+                local otherRoot = getCharacterRoot(plr)
+                if otherRoot then
+                    otherRoot.CFrame = myRoot.CFrame
+                end
+            end
+        end
+    end)
+end
+local function stopKick()
+    kickEnabled = false
+    if kickLoop then kickLoop:Disconnect(); kickLoop = nil end
+end
+
+-- ================== Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© (Ø´ÙŠÙƒØ§Øª) ==================
+local function createToggle(name, yOffset, startFunc, stopFunc)
+    local bg = Instance.new("Frame")
+    bg.Size = UDim2.new(1, -30, 0, 46)
+    bg.Position = UDim2.new(0, 15, 0, yOffset)
+    bg.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    bg.BorderSizePixel = 0
+    bg.Parent = MainFrame
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(0, 10)
+
+    -- Ù…Ø±Ø¨Ø¹ Ø§Ù„Ø§Ø®ØªÙŠØ§Ø±
+    local checkFrame = Instance.new("Frame")
+    checkFrame.Size = UDim2.new(0, 28, 0, 28)
+    checkFrame.Position = UDim2.new(0, 12, 0.5, -14)
+    checkFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    checkFrame.BorderSizePixel = 0
+    checkFrame.Parent = bg
+    Instance.new("UICorner", checkFrame).CornerRadius = UDim.new(0, 6)
+
+    local checkMark = Instance.new("TextLabel")
+    checkMark.Size = UDim2.new(1, 0, 1, 0)
+    checkMark.BackgroundTransparency = 1
+    checkMark.Text = "âœ“"
+    checkMark.TextColor3 = Color3.fromRGB(0, 255, 150)
+    checkMark.Font = Enum.Font.GothamBold
+    checkMark.TextSize = 20
+    checkMark.Visible = false
+    checkMark.Parent = checkFrame
+
+    -- Ø§Ø³Ù… Ø§Ù„Ù…ÙŠØ²Ø©
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -55, 1, 0)
+    label.Position = UDim2.new(0, 55, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = Color3.new(1, 1, 1)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 19
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = bg
+
+    -- Ø²Ø± Ø´ÙØ§Ù Ù„Ø§Ø³ØªÙ‚Ø¨Ø§Ù„ Ø§Ù„Ø¶ØºØ·Ø§Øª
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text = ""
+    btn.Parent = bg
+
+    local toggled = false
+    btn.MouseButton1Click:Connect(function()
+        toggled = not toggled
+        if toggled then
+            checkMark.Visible = true
+            startFunc()
+        else
+            checkMark.Visible = false
+            stopFunc()
+        end
+    end)
+end
+
+-- Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø®ÙŠØ§Ø±Ø§Øª Ø§Ù„Ø«Ù„Ø§Ø«Ø©
+createToggle("VOID SPAM", 60, startVoid, stopVoid)
+createToggle("TP", 120, startTP, stopTP)
+createToggle("KICKOUT", 180, startKick, stopKick)
+
+-- ÙØªØ­/Ø¥ØºÙ„Ø§Ù‚ Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ù…Ù† Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø©
+ToggleIcon.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- Ø§Ø³ØªÙ…Ø±Ø§Ø± Ø§Ù„Ù…ÙŠØ²Ø§Øª Ø¨Ø¹Ø¯ Ø§Ù„Ù…ÙˆØª
+player.CharacterAdded:Connect(function()
+    if voidEnabled and not voidLoop then startVoid() end
+    if tpEnabled and not tpLoop then startTP() end
+    if kickEnabled and not kickLoop then startKick() end
+end)
